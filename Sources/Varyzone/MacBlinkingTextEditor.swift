@@ -83,7 +83,7 @@ fileprivate final class TwoBlinkTextView: NSTextView {
         let createdAt: Date
     }
 
-    private let glowDuration: TimeInterval = 1.5
+    private let glowDuration: TimeInterval = 2.0
     private var offTransitions = 0
     private var glyphGlows: [GlyphGlow] = []
     private var fadeTask: Task<Void, Never>?
@@ -120,11 +120,12 @@ fileprivate final class TwoBlinkTextView: NSTextView {
             offTransitions += 1
             shouldDrawCaret = false
         } else {
+            // After two blinks, stay on and glow
             shouldDrawCaret = true
         }
 
         if shouldDrawCaret {
-            drawGlowOutline(around: rect, alpha: 0.9)
+            drawGlowOutline(around: rect, alpha: 0.95)
         }
         super.drawInsertionPoint(in: rect, color: color, turnedOn: shouldDrawCaret)
     }
@@ -251,7 +252,7 @@ fileprivate final class TwoBlinkTextView: NSTextView {
 
         let shadow = NSShadow()
         shadow.shadowColor = glowColor.withAlphaComponent(alpha)
-        shadow.shadowBlurRadius = 6 * alpha
+        shadow.shadowBlurRadius = 8 * alpha
         shadow.shadowOffset = .zero
 
         NSGraphicsContext.saveGraphicsState()
