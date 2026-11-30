@@ -1,0 +1,26 @@
+{
+    "configurations": [
+        
+
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:Varyzone}",
+            "name": "Debug Varyzone",
+            "target": "Varyzone",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug Varyzone"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:Varyzone}",
+            "name": "Release Varyzone",
+            "target": "Varyzone",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release Varyzone"
+        }
+    ]
+}
