@@ -48,7 +48,6 @@ struct MacBlinkingTextEditor: NSViewRepresentable {
         guard let textView = scrollView.documentView as? TwoBlinkTextView else { return }
         textView.glowColor = NSColor(glowColor)
 
-        // Only update string from binding if it changed externally and editor is not currently editing
         if textView.string != text && !textView.hasMarkedText() {
             let selectedRanges = textView.selectedRanges
             context.coordinator.previousText = text
@@ -56,12 +55,8 @@ struct MacBlinkingTextEditor: NSViewRepresentable {
             textView.selectedRanges = selectedRanges
         }
 
-        // Ensure focus when the view appears
-        if textView.window?.firstResponder !== textView {
-            DispatchQueue.main.async {
-                textView.window?.makeFirstResponder(textView)
-            }
-        }
+        // Force the window to be key and the text view to be first responder
+        textView.claimFocus()
     }
 
     @MainActor
@@ -100,15 +95,33 @@ fileprivate final class TwoBlinkTextView: NSTextView {
     private var glyphGlows: [GlyphGlow] = []
     private var fadeTask: Task<Void, Never>?
     var glowColor: NSColor = .systemTeal
+    private var hasClaimedFocus = false
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        Task { @MainActor [weak self] in
-            guard let self, let window = self.window else { return }
-            NSApp.activate()
-            window.makeKeyAndOrderFront(nil)
+        claimFocus()
+    }
+
+    func claimFocus() {
+        guard let window else { return }
+        // Activate the app and make this window key so keystrokes arrive here
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+        if window.firstResponder !== self {
             window.makeFirstResponder(self)
-            self.restartCaretBlink()
+        }
+        if !hasClaimedFocus {
+            hasClaimedFocus = true
+            restartCaretBlink()
+        }
+        // Retry once after a short delay in case SwiftUI layout hasn't finished
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+            guard let self, let window = self.window else { return }
+            if window.firstResponder !== self {
+                NSApp.activate()
+                window.makeKeyAndOrderFront(nil)
+                window.makeFirstResponder(self)
+            }
         }
     }
 
