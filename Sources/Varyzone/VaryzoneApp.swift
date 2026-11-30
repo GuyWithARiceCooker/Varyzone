@@ -55,12 +55,17 @@ final class WindowTransparencyView: NSView {
     }
 
     func makeWindowTransparent() {
-        window?.isOpaque = false
-        window?.backgroundColor = .clear
-        window?.isMovableByWindowBackground = true
-        window?.styleMask.insert(.fullSizeContentView)
-        window?.titlebarAppearsTransparent = true
-        window?.titleVisibility = .hidden
+        guard let window else { return }
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.isMovableByWindowBackground = true
+        window.styleMask.insert(.fullSizeContentView)
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        // Ensure the window can become key (required for keyboard input)
+        window.styleMask.insert(.titled)
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate()
     }
 }
 #endif
