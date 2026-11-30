@@ -32,6 +32,7 @@ struct MacBlinkingTextEditor: NSViewRepresentable {
         textView.autoresizingMask = [.width]
         textView.textContainer?.widthTracksTextView = true
         textView.glowColor = NSColor(glowColor)
+        textView.allowsUndo = true
         context.coordinator.editor = textView
 
         let scrollView = NSScrollView()
@@ -46,9 +47,20 @@ struct MacBlinkingTextEditor: NSViewRepresentable {
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         guard let textView = scrollView.documentView as? TwoBlinkTextView else { return }
         textView.glowColor = NSColor(glowColor)
-        if textView.string != text {
+
+        // Only update string from binding if it changed externally and editor is not currently editing
+        if textView.string != text && !textView.hasMarkedText() {
+            let selectedRanges = textView.selectedRanges
             context.coordinator.previousText = text
             textView.string = text
+            textView.selectedRanges = selectedRanges
+        }
+
+        // Ensure focus when the view appears
+        if textView.window?.firstResponder !== textView {
+            DispatchQueue.main.async {
+                textView.window?.makeFirstResponder(textView)
+            }
         }
     }
 
@@ -96,6 +108,7 @@ fileprivate final class TwoBlinkTextView: NSTextView {
             NSApp.activate()
             window.makeKeyAndOrderFront(nil)
             window.makeFirstResponder(self)
+            self.restartCaretBlink()
         }
     }
 
